@@ -44,6 +44,16 @@ export function bindProductionInquiry(form,{config=INQUIRY_CONFIG,fetcher=fetch,
     }
     if(!form.reportValidity())return;
     if(config.endpoint.includes('YOUR_')||config.turnstileSiteKey.includes('YOUR_')){status.textContent='Failed to send inquiry';return;}
+    const projectType = fields.engagement_type.selectedOptions[0]?.textContent.trim();
+    const timeline = form.querySelector('#inquiry-timeline')?.value.trim();
+    const budget = form.querySelector('#inquiry-budget')?.value.trim();
+    const projectDetails = [
+      projectType && `Project type: ${projectType}`,
+      timeline && `Timeline: ${timeline}`,
+      budget && `Budget: ${budget}`
+    ].filter(Boolean).join('\n');
+    data.engagement_type = fields.engagement_type.selectedOptions[0]?.dataset.routingCategory || data.engagement_type;
+    if (projectDetails) data.brief = `${projectDetails}\n\n${data.brief}`;
     const fingerprint=JSON.stringify(data);
     if(fingerprint!==payloadKey){payloadKey=fingerprint;requestId=crypto.randomUUID();}
     busy=true;form.setAttribute('aria-busy','true');status.textContent='Sending inquiry…';
